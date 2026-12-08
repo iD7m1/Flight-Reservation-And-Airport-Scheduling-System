@@ -1,0 +1,8 @@
+# Compiled class files
+out/
+*.class
+
+# OS & IDE clutter
+.DS_Store
+Thumbs.db
+.vscode/
