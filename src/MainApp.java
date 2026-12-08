@@ -1,12 +1,14 @@
 import javax.swing.*;
 import java.awt.*;
+import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.util.Arrays;
 import java.util.Map;
 
 public class MainApp extends JFrame {
 
     public MainApp() {
-        setTitle("Flight Reservation & Airport Scheduling System — CSC 380 (Group 19)");
+        setTitle("Flight Reservation & Airport Scheduling System - CSC 380 (Group 19)");
         setSize(1280, 760);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -60,10 +62,27 @@ public class MainApp extends JFrame {
                 new CrudTablePanel.FieldDef("total_capacity", "Total Capacity", CrudTablePanel.FieldType.INT, false, false, false, null, null, null),
                 new CrudTablePanel.FieldDef("manufacture_year", "Manufacture Year", CrudTablePanel.FieldType.INT, false, false, false, null, null, "2024")
         ), (Map<String, String> vals) -> {
-            try {
-                int cap = Integer.parseInt(vals.get("total_capacity"));
-                if (cap <= 0) return "Total Capacity must be greater than 0.";
-            } catch (Exception ignored) {}
+            String capStr = vals.get("total_capacity");
+            if (capStr != null) {
+                try {
+                    if (Integer.parseInt(capStr) <= 0) {
+                        return "Total Capacity must be greater than 0.";
+                    }
+                } catch (NumberFormatException e) {
+                    return "Total Capacity must be a valid integer.";
+                }
+            }
+            String yearStr = vals.get("manufacture_year");
+            if (yearStr != null) {
+                try {
+                    int year = Integer.parseInt(yearStr);
+                    if (year < 1970 || year > 2026) {
+                        return "Manufacture Year must be between 1970 and 2026.";
+                    }
+                } catch (NumberFormatException e) {
+                    return "Manufacture Year must be a valid integer.";
+                }
+            }
             return null;
         }));
 
@@ -92,8 +111,16 @@ public class MainApp extends JFrame {
             }
             String depTime = vals.get("scheduled_departure");
             String arrTime = vals.get("scheduled_arrival");
-            if (depTime != null && arrTime != null && arrTime.compareTo(depTime) <= 0) {
-                return "Scheduled Arrival must be later than Scheduled Departure.";
+            if (depTime != null && arrTime != null) {
+                try {
+                    Timestamp depTs = Timestamp.valueOf(depTime);
+                    Timestamp arrTs = Timestamp.valueOf(arrTime);
+                    if (!arrTs.after(depTs)) {
+                        return "Scheduled Arrival must be later than Scheduled Departure.";
+                    }
+                } catch (IllegalArgumentException e) {
+                    return "Invalid date/time format. Use YYYY-MM-DD HH:MM:SS (e.g. 2026-12-12 10:00:00).";
+                }
             }
             return null;
         }));
@@ -115,7 +142,7 @@ public class MainApp extends JFrame {
                 new CrudTablePanel.FieldDef("total_amount", "Total Amount", CrudTablePanel.FieldType.DECIMAL, false, false, false, null, null, "500.00"),
                 new CrudTablePanel.FieldDef("booking_status", "Booking Status", CrudTablePanel.FieldType.ENUM, false, false, false,
                         new String[]{"Confirmed", "Pending", "Cancelled"}, null, null)
-        ), null));
+        ), (Map<String, String> vals) -> validateNonNegativeAmount(vals.get("total_amount"), "Total Amount")));
 
         // 9. PaymentReceipt (1:1 with Booking)
         tabs.addTab("Payment Receipts (1:1)", new CrudTablePanel("paymentreceipt", Arrays.asList(
@@ -127,7 +154,7 @@ public class MainApp extends JFrame {
                         new String[]{"Credit Card", "Debit Card", "Mada", "Apple Pay"}, null, null),
                 new CrudTablePanel.FieldDef("payment_date", "Payment Date (YYYY-MM-DD HH:MM:SS)", CrudTablePanel.FieldType.DATETIME, false, false, false, null, null, "2026-12-09 12:05:00"),
                 new CrudTablePanel.FieldDef("amount_paid", "Amount Paid", CrudTablePanel.FieldType.DECIMAL, false, false, false, null, null, "480.00")
-        ), null));
+        ), (Map<String, String> vals) -> validateNonNegativeAmount(vals.get("amount_paid"), "Amount Paid")));
 
         // 10. Ticket (M:N between Passenger & Flight)
         tabs.addTab("Tickets (M:N)", new CrudTablePanel("ticket", Arrays.asList(
@@ -142,7 +169,7 @@ public class MainApp extends JFrame {
                 new CrudTablePanel.FieldDef("cabin_class", "Cabin Class", CrudTablePanel.FieldType.ENUM, false, false, false,
                         new String[]{"Economy", "Business", "First"}, null, null),
                 new CrudTablePanel.FieldDef("fare_price", "Fare Price", CrudTablePanel.FieldType.DECIMAL, false, false, false, null, null, "550.00")
-        ), null));
+        ), (Map<String, String> vals) -> validateNonNegativeAmount(vals.get("fare_price"), "Fare Price")));
 
         // 11. BoardingPass (1:1 with Ticket)
         tabs.addTab("Boarding Passes (1:1)", new CrudTablePanel("boardingpass", Arrays.asList(
@@ -154,7 +181,19 @@ public class MainApp extends JFrame {
                 new CrudTablePanel.FieldDef("boarding_time", "Boarding Time (YYYY-MM-DD HH:MM:SS)", CrudTablePanel.FieldType.DATETIME, false, false, false, null, null, "2026-12-10 17:30:00"),
                 new CrudTablePanel.FieldDef("sequence_number", "Sequence Number", CrudTablePanel.FieldType.INT, false, false, false, null, null, "105"),
                 new CrudTablePanel.FieldDef("barcode_data", "Barcode Data", CrudTablePanel.FieldType.TEXT, false, false, false, null, null, "BP-F3108-8F-005")
-        ), null));
+        ), (Map<String, String> vals) -> {
+            String seqStr = vals.get("sequence_number");
+            if (seqStr != null) {
+                try {
+                    if (Integer.parseInt(seqStr) <= 0) {
+                        return "Sequence Number must be greater than 0.";
+                    }
+                } catch (NumberFormatException e) {
+                    return "Sequence Number must be a valid integer.";
+                }
+            }
+            return null;
+        }));
 
         // Auto-refresh active tab's data and FK ComboBoxes whenever tabs are switched
         tabs.addChangeListener(e -> {
@@ -168,6 +207,18 @@ public class MainApp extends JFrame {
 
         add(tabs, BorderLayout.CENTER);
         dashboard.refreshAll();
+    }
+
+    private static String validateNonNegativeAmount(String val, String fieldLabel) {
+        if (val == null) return null;
+        try {
+            if (new BigDecimal(val).compareTo(BigDecimal.ZERO) < 0) {
+                return fieldLabel + " cannot be negative.";
+            }
+        } catch (NumberFormatException e) {
+            return fieldLabel + " must be a valid decimal number.";
+        }
+        return null;
     }
 
     public static void main(String[] args) {
