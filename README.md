@@ -46,15 +46,18 @@ Flight Reservation & Airport Scheduling System/
 ├── README.md
 ├── run.bat                              # Windows one-click clean compile (javac) + run
 ├── run.sh                               # macOS / Linux clean compile (javac) + run
+├── reset_db.bat                         # Windows one-click wipe & re-seed mydb from seed_data.sql
+├── reset_db.sh                          # macOS / Linux wipe & re-seed mydb from seed_data.sql
 ├── flight_schema.mwb                    # MySQL Workbench ER diagram (Phase 1)
 ├── seed_data.sql                        # Sample data script for mydb
 ├── lib/
 │   └── mysql-connector-j-26.10.0.jar    # MySQL JDBC Driver (already included)
 └── src/
-    ├── DBConnection.java                # MySQL JDBC connection helper (127.0.0.1:3306/mydb)
+    ├── DBConnection.java                # MySQL JDBC connection helper & error diagnostics
     ├── ComboItem.java                   # Key/label wrapper for FK JComboBoxes
     ├── CrudTablePanel.java              # Reusable Insert/Update/Delete/Search panel
     ├── DashboardPanel.java              # Multi-table JOIN lookup dashboard
+    ├── ResetDatabase.java               # Truncates all 11 tables & re-seeds from seed_data.sql
     └── MainApp.java                     # Main JFrame wiring Dashboard + all 11 tabs & validators
 ```
 
@@ -133,6 +136,26 @@ The included run scripts clean `out/`, run `javac` on all files in `src/`, and i
   mkdir -p out
   javac -encoding UTF-8 -cp "lib/*" -d out src/*.java
   java -cp "out:lib/*" MainApp
+  ```
+
+---
+
+## Resetting Database Data (Clean Re-Seed)
+
+Need a fresh database after testing or right before your demo? Run the reset script to wipe all 11 tables, reset `AUTO_INCREMENT` counters, and re-insert everything from `seed_data.sql` automatically (no phpMyAdmin needed):
+
+* **Windows:** Double-click **`reset_db.bat`**, or run:
+  ```powershell
+  .\reset_db.bat
+  # Or skip confirmation prompt:
+  .\reset_db.bat -y
+  ```
+* **macOS / Linux:**
+  ```bash
+  chmod +x reset_db.sh
+  ./reset_db.sh
+  # Or skip confirmation prompt:
+  ./reset_db.sh -y
   ```
 
 ---
