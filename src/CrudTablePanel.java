@@ -55,7 +55,6 @@ public class CrudTablePanel extends JPanel {
     private final JTable table;
     private final JTextField searchField;
 
-    private String selectedOriginalPk = null;
 
     public CrudTablePanel(String tableName, List<FieldDef> fields, RowValidator validator) {
         this.tableName = tableName;
@@ -231,6 +230,7 @@ public class CrudTablePanel extends JPanel {
     }
 
     private void loadTableData(String searchTerm) {
+        if (table.getSelectedRow() >= 0) clearForm();
         tableModel.setRowCount(0);
         StringBuilder sql = new StringBuilder("SELECT ");
         for (int i = 0; i < fields.size(); i++) {
@@ -274,9 +274,6 @@ public class CrudTablePanel extends JPanel {
 
     @SuppressWarnings("unchecked")
     private void populateFormFromRow(int modelRow) {
-        Object pkObj = tableModel.getValueAt(modelRow, pkIndex);
-        selectedOriginalPk = pkObj == null ? null : pkObj.toString();
-
         for (int i = 0; i < fields.size(); i++) {
             FieldDef f = fields.get(i);
             Object valObj = tableModel.getValueAt(modelRow, i);
@@ -403,7 +400,14 @@ public class CrudTablePanel extends JPanel {
         }
     }
 
+    private String selectedPrimaryKey() {
+        int row = table.getSelectedRow();
+        if (row < 0) return null;
+        return tableModel.getValueAt(table.convertRowIndexToModel(row), pkIndex).toString();
+    }
+
     private void handleUpdate() {
+        String selectedOriginalPk = selectedPrimaryKey();
         if (selectedOriginalPk == null) {
             showError("Select a row from the table first to update it.");
             return;
@@ -456,6 +460,7 @@ public class CrudTablePanel extends JPanel {
     }
 
     private void handleDelete() {
+        String selectedOriginalPk = selectedPrimaryKey();
         if (selectedOriginalPk == null) {
             showError("Select a row from the table first to delete it.");
             return;
@@ -490,7 +495,6 @@ public class CrudTablePanel extends JPanel {
 
     @SuppressWarnings("unchecked")
     public void clearForm() {
-        selectedOriginalPk = null;
         table.clearSelection();
         for (int i = 0; i < fields.size(); i++) {
             FieldDef f = fields.get(i);
