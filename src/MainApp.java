@@ -227,6 +227,27 @@ public class MainApp extends JFrame {
         } catch (Exception ignored) {}
 
         SwingUtilities.invokeLater(() -> {
+            while (true) {
+                try {
+                    DBConnection.testConnection();
+                    break;
+                } catch (java.sql.SQLException ex) {
+                    Object[] options = {"Retry Connection", "Exit"};
+                    int choice = JOptionPane.showOptionDialog(
+                            null,
+                            DBConnection.formatError(ex),
+                            "Database Connection Error",
+                            JOptionPane.YES_NO_OPTION,
+                            JOptionPane.ERROR_MESSAGE,
+                            null,
+                            options,
+                            options[0]
+                    );
+                    if (choice != JOptionPane.YES_OPTION) {
+                        System.exit(1);
+                    }
+                }
+            }
             MainApp app = new MainApp();
             app.setVisible(true);
         });

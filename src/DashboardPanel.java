@@ -83,12 +83,12 @@ public class DashboardPanel extends JPanel {
     }
 
     public void refreshAll() {
-        loadAirportFilters();
-        loadFlights();
+        if (!loadAirportFilters()) return;
+        if (!loadFlights()) return;
         loadItineraries(txtItinerarySearch.getText().trim());
     }
 
-    private void loadAirportFilters() {
+    private boolean loadAirportFilters() {
         cbOrigin.removeAllItems();
         cbDest.removeAllItems();
         cbOrigin.addItem(new ComboItem("ALL", "All Airports"));
@@ -103,12 +103,14 @@ public class DashboardPanel extends JPanel {
                 cbOrigin.addItem(item);
                 cbDest.addItem(new ComboItem(rs.getString(1), rs.getString(2)));
             }
+            return true;
         } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(this, "Error loading airports: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, DBConnection.formatError(ex), "Database Connection Error", JOptionPane.ERROR_MESSAGE);
+            return false;
         }
     }
 
-    private void loadFlights() {
+    private boolean loadFlights() {
         flightModel.setRowCount(0);
         ComboItem origin = (ComboItem) cbOrigin.getSelectedItem();
         ComboItem dest = (ComboItem) cbDest.getSelectedItem();
@@ -157,12 +159,14 @@ public class DashboardPanel extends JPanel {
                     });
                 }
             }
+            return true;
         } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(this, "Error loading flights: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, DBConnection.formatError(ex), "Database Error", JOptionPane.ERROR_MESSAGE);
+            return false;
         }
     }
 
-    private void loadItineraries(String query) {
+    private boolean loadItineraries(String query) {
         itineraryModel.setRowCount(0);
         String sql =
                 "SELECT tk.ticket_id, b.booking_reference, b.booking_status, " +
@@ -203,8 +207,10 @@ public class DashboardPanel extends JPanel {
                     });
                 }
             }
+            return true;
         } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(this, "Error loading itineraries: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, DBConnection.formatError(ex), "Database Error", JOptionPane.ERROR_MESSAGE);
+            return false;
         }
     }
 }

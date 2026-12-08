@@ -5,65 +5,78 @@
 
 | Student Name | Student ID |
 | :--- | :--- |
-| Abdulrahman Alamer | 445102743 |
-| Abdulelah Alhusaini | 446100854 |
-| Mansour Alrifdan | 446102776 |
+| Abdulrahman Alamer | `445102743` |
+| Abdulelah Alhusaini | `446100854` |
+| Mansour Alrifdan | `446102776` |
 
 ---
 
 ## Overview
 
-A Java Swing desktop GUI application connected via JDBC to our Phase 1 MySQL relational database (`mydb`). It manages airport infrastructure, airline fleets, flight schedules, passenger profiles, reservations, ticketing, payment receipts, and boarding passes across all **11 tables**.
+A Java Swing desktop GUI application connected via JDBC to our Phase 1 MySQL relational database (`mydb`). It manages airport ground infrastructure, airline fleets, flight schedules, passenger profiles, reservations, ticketing, payment receipts, and boarding passes across all **11 normalized tables**.
 
 ### Key Features
-* **Full CRUD + Search** on all 11 tables (`Airport`, `Terminal`, `Gate`, `Airline`, `Aircraft`, `Flight`, `Passenger`, `Booking`, `PaymentReceipt`, `Ticket`, `BoardingPass`).
-* **Dynamic Foreign Key ComboBoxes (`JComboBox`):** Automatically load parent records from MySQL and refresh whenever you switch tabs.
-* **Live Multi-Table `JOIN` Dashboard:** Filter flights by Origin, Destination, and Status, and search full passenger itineraries across bookings, payments, tickets, and boarding passes.
-* **Constraint Validation:** Enforces and displays database integrity errors (`UNIQUE`, `FOREIGN KEY`, `1:1` constraints, distinct departure/arrival airports, and valid schedule timestamps).
+* **Full CRUD + Live Search** across all 11 tables (`Airport`, `Terminal`, `Gate`, `Airline`, `Aircraft`, `Flight`, `Passenger`, `Booking`, `PaymentReceipt`, `Ticket`, `BoardingPass`).
+* **Dynamic Foreign Key Dropdowns (`JComboBox`):** Automatically fetch parent records from MySQL and refresh every time you switch tabs.
+* **Live Multi-Table `JOIN` Dashboard:** Filter flights by **Origin**, **Destination**, and **Status**, and search full passenger itineraries across bookings, payments, tickets, flights, and boarding passes.
+* **Client + Database Constraint Validation:**
+  * Distinct departure & arrival airports, and valid `scheduled_arrival > scheduled_departure` timestamp validation.
+  * Positive `Aircraft.total_capacity` and `manufacture_year` in `1970–2026`.
+  * Non-negative financial amounts (`Booking.total_amount`, `PaymentReceipt.amount_paid`, `Ticket.fare_price`) and positive `BoardingPass.sequence_number`.
+  * Clear dialog messages for MySQL `UNIQUE`, `1:1`, and `FOREIGN KEY` (`RESTRICT` / `SET NULL` / `CASCADE`) constraints.
+* **One-Click Build & Run Scripts (`run.bat` / `run.sh`):** Automatically clean old `.class` files, recompile `src/*.java` with `javac`, and launch the app so you always run the latest code.
+
+---
+
+## Database Schema Summary (`mydb`)
+
+| Domain | Tables | Key Relationships |
+| :--- | :--- | :--- |
+| **Airport Infrastructure** | `airport`, `terminal`, `gate` | `Airport (1:M) Terminal (1:M) Gate` |
+| **Airlines & Flights** | `airline`, `aircraft`, `flight` | `Airline (1:M) Aircraft`, `Airline (1:M) Flight`, `Airport (M:N) Flight` (departure & arrival FKs), `Gate (1:M) Flight` (`ON DELETE SET NULL`) |
+| **Passengers & Bookings** | `passenger`, `booking`, `paymentreceipt`, `ticket`, `boardingpass` | `Booking (1:1) PaymentReceipt`, `Passenger (M:N) Flight` via `Ticket`, `Ticket (1:1) BoardingPass` |
 
 ---
 
 ## Repository Structure
 
-Make sure all of the following files are inside your project folder before pushing to GitHub:
-
 ```text
 Flight Reservation & Airport Scheduling System/
 ├── .gitignore
 ├── README.md
-├── flight_schema.mwb                  # MySQL Workbench ER diagram (Phase 1)
-├── seed_data.sql                      # Sample data script for mydb
+├── run.bat                              # Windows one-click clean compile (javac) + run
+├── run.sh                               # macOS / Linux clean compile (javac) + run
+├── flight_schema.mwb                    # MySQL Workbench ER diagram (Phase 1)
+├── seed_data.sql                        # Sample data script for mydb
 ├── lib/
-│   └── mysql-connector-j-*.jar        # MySQL JDBC Driver
+│   └── mysql-connector-j-26.10.0.jar    # MySQL JDBC Driver (already included)
 └── src/
-    ├── DBConnection.java              # MySQL JDBC connection helper
-    ├── ComboItem.java                 # Key/label wrapper for FK JComboBoxes
-    ├── CrudTablePanel.java            # Reusable Insert/Update/Delete/Search panel
-    ├── DashboardPanel.java            # Multi-table JOIN lookup dashboard
-    └── MainApp.java                   # Main JFrame wiring all 11 tabs + Dashboard
+    ├── DBConnection.java                # MySQL JDBC connection helper (127.0.0.1:3306/mydb)
+    ├── ComboItem.java                   # Key/label wrapper for FK JComboBoxes
+    ├── CrudTablePanel.java              # Reusable Insert/Update/Delete/Search panel
+    ├── DashboardPanel.java              # Multi-table JOIN lookup dashboard
+    └── MainApp.java                     # Main JFrame wiring Dashboard + all 11 tabs & validators
 ```
 
 ---
 
-## Prerequisites (For Teammates)
+## Prerequisites
 
-Before running the project, make sure you have:
-1. **Java JDK (17 or later)** — OpenJDK or Oracle JDK (works natively on Windows x64, Windows ARM64, and macOS). Verify with `java -version` and `javac -version`.
-2. **XAMPP** — Provides the local MySQL/MariaDB server (`127.0.0.1:3306`) and phpMyAdmin.
-3. **MySQL Workbench** — Used to forward engineer `flight_schema.mwb` into XAMPP.
-4. **VS Code** (or any terminal/IDE).
+1. **Java JDK 17 or later** (OpenJDK or Oracle JDK — works natively on Windows x64, Windows ARM64, macOS, and Linux).  
+   Verify with: `java -version` and `javac -version`.
+2. **XAMPP** — Provides local MySQL/MariaDB (`127.0.0.1:3306`) and phpMyAdmin.
+3. **MySQL Workbench** — Used to Forward Engineer `flight_schema.mwb` into `mydb`.
+4. **VS Code** (optional, or any terminal/IDE).
 
-*(You do **not** need to download the MySQL Connector/J driver separately—it is already included in the `lib/` folder of this repository.)*
+> The MySQL JDBC driver (`lib/mysql-connector-j-26.10.0.jar`) is already included in this repository—no separate download required.
 
 ---
 
 ## Step 1: Clone the Repository
 
-Open PowerShell (Windows) or Terminal (macOS/Linux) and run:
-
 ```bash
-git clone https://github.com/<YOUR-USERNAME>/<YOUR-REPO-NAME>.git
-cd "<YOUR-REPO-NAME>"
+git clone https://github.com/iD7m1/Flight-Reservation-And-Airport-Scheduling-System.git
+cd Flight-Reservation-And-Airport-Scheduling-System
 ```
 
 ---
@@ -71,125 +84,93 @@ cd "<YOUR-REPO-NAME>"
 ## Step 2: Database Setup (XAMPP + MySQL Workbench)
 
 1. **Start XAMPP:**
-   * Open **XAMPP Control Panel** and click **Start** on both **Apache** and **MySQL**.
-   * Confirm **MySQL** is running on port `3306`.
+   * Open **XAMPP Control Panel** and click **Start** on **Apache** and **MySQL** (port `3306`).
 
 2. **Create the `mydb` Schema from `flight_schema.mwb`:**
    * Open `flight_schema.mwb` in **MySQL Workbench**.
-   * Go to **Model → Model Options → MySQL** and set **Target MySQL Version** to **`5.7`** *(important: XAMPP uses MariaDB, which rejects MySQL 8's `VISIBLE` index keyword)*.
+   * Go to **Model → Model Options → MySQL** and set **Target MySQL Version** to **`5.7`** *(required so Workbench omits MySQL 8's `VISIBLE` keyword, which MariaDB rejects)*.
    * Go to **Database → Forward Engineer...** (`Ctrl + G`).
-   * Connect to `127.0.0.1`, port `3306`, user `root`, empty password (click *Continue Anyway* if Workbench warns about MariaDB), and click **Next** until execution finishes.
-   * Confirm the **`mydb`** schema with all **11 tables** now exists.
+   * Connect to `127.0.0.1`, port `3306`, user `root`, empty password (click *Continue Anyway* if warned about MariaDB), and finish the wizard.
+   * Confirm **`mydb`** now contains all **11 tables**.
 
-3. **Insert the Sample Data (`seed_data.sql`):**
+3. **Import Sample Data (`seed_data.sql`):**
    * Open **phpMyAdmin** at `http://localhost/phpmyadmin`.
-   * Click **`mydb`** in the left sidebar.
-   * Click the **Import** tab, choose **`seed_data.sql`** from this repository, and click **Import** (or paste its contents into the **SQL** tab and click **Go**).
+   * Select **`mydb`** in the left sidebar → **Import** tab → choose **`seed_data.sql`** → click **Import** (or paste its contents into the **SQL** tab and click **Go**).
 
-> **Note:** If your local XAMPP MySQL uses a custom port or password, update `URL`, `USER`, or `PASSWORD` inside `src/DBConnection.java` before compiling.
-
----
-
-## Step 3: Compile and Run the Application
-
-Open the project folder in **VS Code**, open the integrated terminal (`Ctrl + ~`), and run the commands for your operating system:
-
-### Windows (PowerShell)
-```powershell
-mkdir out -Force
-javac -cp "lib/*" -d out src/*.java
-java -cp "out;lib/*" MainApp
-```
-
-### macOS / Linux (Bash / Zsh)
-```bash
-mkdir -p out
-javac -cp "lib/*" -d out src/*.java
-java -cp "out:lib/*" MainApp
-```
+> **Custom MySQL Port/Password?** Update `URL`, `USER`, or `PASSWORD` inside `src/DBConnection.java`, then run the script below—it will recompile automatically.
 
 ---
 
-## Quick Demo Guide (For Presentation Day)
+## Step 3: Build & Run the Application
 
-* **Pre-Demo Checklist:**
-  * Print a hard copy (**A4 Landscape**) of the ER diagram.
-  * Ensure XAMPP **MySQL** is running and `seed_data.sql` has been imported.
-  * All 3 group members present.
-* **Suggested Walkthrough:**
-  1. **Search (`Dashboard & Search`):** Filter flights from `RUH` to `DXB` and search `Abdulrahman` in the passenger itinerary section to show live `JOIN` queries.
-  2. **Insert with FK ComboBoxes (`Payment Receipts (1:1)`):** Select unpaid booking **`BK1004`** from the Booking ComboBox and click **Insert**. *(Optional: try inserting a second receipt for `BK1004` to demonstrate the `1:1` `UNIQUE` constraint error dialog.)*
-  3. **Insert 1:1 Boarding Pass (`Boarding Passes (1:1)`):** Ticket **`#5`** intentionally has no boarding pass yet—select it from the Ticket ComboBox and a gate from the Gate ComboBox to issue one live.
-  4. **Update (`Flights`):** Click flight **`SV1020`**, change its status or assigned gate via the ComboBox, and click **Update**.
+### Option 1: Run Script (Recommended — Always Compiles Latest Code)
+
+The included run scripts clean `out/`, run `javac` on all files in `src/`, and immediately launch `MainApp`.
+
+* **Windows (Double-click or PowerShell / CMD):**
+  Double-click **`run.bat`** in File Explorer, or run from the project folder:
+  ```powershell
+  .\run.bat
+  ```
+
+* **macOS / Linux:**
+  ```bash
+  chmod +x run.sh
+  ./run.sh
+  ```
+
+### Option 2: Manual Compile & Run
+
+* **Windows (PowerShell):**
+  ```powershell
+  mkdir out -Force
+  javac -encoding UTF-8 -cp "lib/*" -d out src/*.java
+  java -cp "out;lib/*" MainApp
+  ```
+
+* **macOS / Linux (Bash / Zsh):**
+  ```bash
+  mkdir -p out
+  javac -encoding UTF-8 -cp "lib/*" -d out src/*.java
+  java -cp "out:lib/*" MainApp
+  ```
+
+---
+
+## Quick Demo Guide (Presentation Day)
+
+* **Before Presenting:**
+  * Bring **2 printed A4 Landscape copies** of the ER diagram.
+  * Start XAMPP **MySQL** and confirm `seed_data.sql` is loaded cleanly.
+  * Ensure all 3 group members are present.
+* **Suggested 3-Minute Walkthrough:**
+  1. **Multi-Table `JOIN` Search (`Dashboard & Search`):** Filter flights `RUH` → `DXB` (returns `XY205` and `EK816`) and search `Abdulrahman` in Passenger Itineraries.
+  2. **Insert with FK ComboBox & 1:1 Constraint (`Payment Receipts (1:1)`):** Select unpaid booking **`BK1004`** from the dropdown and click **Insert**. *(Optional: try inserting a second receipt for `BK1004` to showcase the live `1:1` `UNIQUE` constraint popup.)*
+  3. **Issue 1:1 Boarding Pass (`Boarding Passes (1:1)`):** Select **`Ticket #5`** (intentionally left without a boarding pass in `seed_data.sql`) and a gate, then click **Insert**.
+  4. **Update (`Flights`):** Select **`SV1020`**, update its status or assigned gate via the ComboBox, and click **Update**.
   5. **Delete (`Payment Receipts (1:1)`):** Select the test receipt created for `BK1004` and click **Delete**.
 
 ---
 
 ## Troubleshooting
 
-| Issue | Fix |
+| Issue | Solution |
 | :--- | :--- |
-| `Error: Could not find or load main class MainApp` | Make sure `javac` succeeded without errors and that you used `;` on Windows (`"out;lib/*"`) or `:` on macOS/Linux (`"out:lib/*"`). |
-| `MySQL JDBC Driver not found` | Confirm the `mysql-connector-j-*.jar` file is inside the `lib/` folder and you are running the command from the project root directory. |
-| `Communications link failure` | Start **MySQL** in the **XAMPP Control Panel** and verify it is listening on port `3306`. |
-| `Syntax error near 'VISIBLE'` in Workbench | In MySQL Workbench, open **Model → Model Options → MySQL**, set **Target MySQL Version** to `5.7`, and re-run Forward Engineer. |
+| `javac` or `java` not found | Install JDK 17+ and ensure its `bin` folder is added to your system `PATH`. |
+| `Communications link failure` | Start **MySQL** in **XAMPP Control Panel** and verify port `3306` is listening. |
+| `Syntax error near 'VISIBLE'` in Workbench | Go to **Model → Model Options → MySQL**, set **Target MySQL Version** to `5.7`, and re-run Forward Engineer. |
+| `Table 'mydb.paymentreceipt' doesn't exist` (Linux) | Linux MySQL is case-sensitive by default (`lower_case_table_names=0`), while `flight_schema.mwb` uses PascalCase table names. Configure `lower_case_table_names=1` or use XAMPP on Windows/macOS. |
+| `Error: Could not find or load main class MainApp` | Use `.\run.bat` / `./run.sh`, or verify `;` on Windows (`"out;lib/*"`) vs `:` on macOS/Linux (`"out:lib/*"`). |
 
 ---
 
-## Uploading the Project to GitHub (Owner Instructions)
+## Team Git Workflow
 
-Before uploading, make sure these files are all inside your project folder:
-* `src/` (all 5 `.java` files)
-* `lib/` (your `mysql-connector-j-*.jar` file)
-* `flight_schema.mwb`
-* `seed_data.sql`
-* `README.md`
+Always pull the latest changes before editing, then push your updates:
 
-### 1. Create a `.gitignore` file
-Create a `.gitignore` file in the project root so compiled `.class` files are excluded while your source code, `.jar`, `.mwb`, and `.sql` files are all tracked. Run this in PowerShell from your project folder:
-
-```powershell
-@"
-# Compiled class files
-out/
-*.class
-
-# OS & IDE clutter
-.DS_Store
-Thumbs.db
-.vscode/
-"@ | Out-File -FilePath .gitignore -Encoding utf8
-```
-
-### 2. Create an Empty Repository on GitHub
-1. Go to [github.com/new](https://github.com/new).
-2. Name it (for example: `csc380-flight-reservation-system`).
-3. Leave **"Add a README file"** and **".gitignore"** **unchecked** (since we already have them locally), then click **Create repository**.
-4. Copy the repository HTTPS URL (`https://github.com/<YOUR-USERNAME>/<YOUR-REPO-NAME>.git`).
-
-### 3. Initialize, Commit, and Push Everything
-Run these commands in PowerShell inside `C:\Users\alame\Desktop\Flight Reservation & Airport Scheduling System`:
-
-```powershell
-git init
-git branch -M main
-git add README.md .gitignore flight_schema.mwb seed_data.sql src/ lib/
-git status
-```
-
-Check the `git status` output to confirm that all 5 Java files in `src/`, the `.jar` file in `lib/`, `flight_schema.mwb`, `seed_data.sql`, and `README.md` are listed in green (and `out/` is **not** listed). Then commit and push:
-
-```powershell
-git commit -m "Initial commit: CSC 380 Phase 2 Flight Reservation & Airport Scheduling System"
-git remote add origin https://github.com/<YOUR-USERNAME>/<YOUR-REPO-NAME>.git
-git push -u origin main
-```
-
-### 4. Pushing Future Updates
-Whenever you make changes later:
-
-```powershell
+```bash
+git pull origin main
 git add .
 git commit -m "Describe your change"
-git push
+git push origin main
 ```

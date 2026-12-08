@@ -191,12 +191,12 @@ public class CrudTablePanel extends JPanel {
     }
 
     public void refreshAll() {
-        loadForeignKeyCombos();
+        if (!loadForeignKeyCombos()) return;
         loadTableData(searchField.getText().trim());
     }
 
     @SuppressWarnings("unchecked")
-    private void loadForeignKeyCombos() {
+    private boolean loadForeignKeyCombos() {
         try (Connection conn = DBConnection.getConnection()) {
             for (int i = 0; i < fields.size(); i++) {
                 FieldDef f = fields.get(i);
@@ -224,8 +224,10 @@ public class CrudTablePanel extends JPanel {
                     }
                 }
             }
+            return true;
         } catch (SQLException ex) {
-            showError("Failed to load dropdown options: " + ex.getMessage());
+            showError(DBConnection.formatError(ex));
+            return false;
         }
     }
 
@@ -268,7 +270,7 @@ public class CrudTablePanel extends JPanel {
                 }
             }
         } catch (SQLException ex) {
-            showError("Failed to load records: " + ex.getMessage());
+            showError(DBConnection.formatError(ex));
         }
     }
 
@@ -396,7 +398,7 @@ public class CrudTablePanel extends JPanel {
         } catch (IllegalArgumentException ex) {
             showError("Input Error: " + ex.getMessage());
         } catch (SQLException ex) {
-            showError("Database Constraint / SQL Error:\n" + ex.getMessage());
+            showError(DBConnection.formatError(ex));
         }
     }
 
@@ -455,7 +457,7 @@ public class CrudTablePanel extends JPanel {
         } catch (IllegalArgumentException ex) {
             showError("Input Error: " + ex.getMessage());
         } catch (SQLException ex) {
-            showError("Database Constraint / SQL Error:\n" + ex.getMessage());
+            showError(DBConnection.formatError(ex));
         }
     }
 
@@ -489,7 +491,7 @@ public class CrudTablePanel extends JPanel {
                 refreshAll();
             }
         } catch (SQLException ex) {
-            showError("Cannot delete record (Foreign Key constraint or SQL error):\n" + ex.getMessage());
+            showError(DBConnection.formatError(ex));
         }
     }
 
