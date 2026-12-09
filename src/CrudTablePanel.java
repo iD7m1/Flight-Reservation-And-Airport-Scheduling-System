@@ -208,9 +208,9 @@ public class CrudTablePanel extends JPanel {
                     }
 
                     cb.removeAllItems();
-                    if (f.nullable) {
-                        cb.addItem(new ComboItem(null, "-- None (Unassigned) --"));
-                    }
+                    // if (f.nullable) {
+                        cb.addItem(new ComboItem(null, "-- Unassigned --"));
+                    // }
 
                     try (Statement stmt = conn.createStatement();
                          ResultSet rs = stmt.executeQuery(f.fkQuery)) {
