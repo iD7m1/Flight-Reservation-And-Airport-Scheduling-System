@@ -60,7 +60,7 @@ public class MainApp extends JFrame {
                         "SELECT airline_code, CONCAT(airline_code, ' - ', airline_name) FROM airline ORDER BY airline_code", null),
                 new CrudTablePanel.FieldDef("model", "Aircraft Model", CrudTablePanel.FieldType.TEXT, false, false, false, null, null, null),
                 new CrudTablePanel.FieldDef("total_capacity", "Total Capacity", CrudTablePanel.FieldType.INT, false, false, false, null, null, null),
-                new CrudTablePanel.FieldDef("manufacture_year", "Manufacture Year", CrudTablePanel.FieldType.INT, false, false, false, null, null, "2024")
+                new CrudTablePanel.FieldDef("manufacture_year", "Manufacture Year", CrudTablePanel.FieldType.INT, false, false, false, null, null, "2026")
         ), (Map<String, String> vals) -> {
             String capStr = vals.get("total_capacity");
             if (capStr != null) {
@@ -76,8 +76,8 @@ public class MainApp extends JFrame {
             if (yearStr != null) {
                 try {
                     int year = Integer.parseInt(yearStr);
-                    if (year < 1970 || year > 2026) {
-                        return "Manufacture Year must be between 1970 and 2026.";
+                    if (year < 1970 || year > 2027) {
+                        return "Manufacture Year must be between 1970 and 2027.";
                     }
                 } catch (NumberFormatException e) {
                     return "Manufacture Year must be a valid integer.";
