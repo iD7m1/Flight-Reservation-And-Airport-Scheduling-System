@@ -21,7 +21,7 @@ A Java Swing desktop GUI application connected via JDBC to our Phase 1 MySQL rel
 * **Live Multi-Table `JOIN` Dashboard:** Filter flights by **Origin**, **Destination**, and **Status**, and search full passenger itineraries across bookings, payments, tickets, flights, and boarding passes.
 * **Client + Database Constraint Validation:**
   * Distinct departure & arrival airports, and valid `scheduled_arrival > scheduled_departure` timestamp validation.
-  * Positive `Aircraft.total_capacity` and `manufacture_year` in `1970–2026`.
+  * Positive `Aircraft.total_capacity` and `manufacture_year` in `1970–2027`.
   * Non-negative financial amounts (`Booking.total_amount`, `PaymentReceipt.amount_paid`, `Ticket.fare_price`) and positive `BoardingPass.sequence_number`.
   * Clear dialog messages for MySQL `UNIQUE`, `1:1`, and `FOREIGN KEY` (`RESTRICT` / `SET NULL` / `CASCADE`) constraints.
 * **One-Click Build & Run Scripts (`run.bat` / `run.sh`):** Automatically clean old `.class` files, recompile `src/*.java` with `javac`, and launch the app so you always run the latest code.
@@ -157,21 +157,6 @@ Need a fresh database after testing or right before your demo? Run the reset scr
   # Or skip confirmation prompt:
   ./reset_db.sh -y
   ```
-
----
-
-## Quick Demo Guide (Presentation Day)
-
-* **Before Presenting:**
-  * Bring **2 printed A4 Landscape copies** of the ER diagram.
-  * Start XAMPP **MySQL** and confirm `seed_data.sql` is loaded cleanly.
-  * Ensure all 3 group members are present.
-* **Suggested 3-Minute Walkthrough:**
-  1. **Multi-Table `JOIN` Search (`Dashboard & Search`):** Filter flights `RUH` → `DXB` (returns `XY205` and `EK816`) and search `Abdulrahman` in Passenger Itineraries.
-  2. **Insert with FK ComboBox & 1:1 Constraint (`Payment Receipts (1:1)`):** Select unpaid booking **`BK1004`** from the dropdown and click **Insert**. *(Optional: try inserting a second receipt for `BK1004` to showcase the live `1:1` `UNIQUE` constraint popup.)*
-  3. **Issue 1:1 Boarding Pass (`Boarding Passes (1:1)`):** Select **`Ticket #5`** (intentionally left without a boarding pass in `seed_data.sql`) and a gate, then click **Insert**.
-  4. **Update (`Flights`):** Select **`SV1020`**, update its status or assigned gate via the ComboBox, and click **Update**.
-  5. **Delete (`Payment Receipts (1:1)`):** Select the test receipt created for `BK1004` and click **Delete**.
 
 ---
 
